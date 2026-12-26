@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-region="IT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT Regime Forfettario Calc — offline Italian Partita IVA flat-tax calculator (5%/15%, €85k cap, ATECO 40%-86%, INPS & €2 marca da bollo).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT Regime Forfettario Calc">
+  <meta property="og:description" content="Calculate Italian Regime Forfettario net income, 5% startup vs 15% standard tax, €85k/€100k cap headroom, INPS and €2 marca da bollo offline.">
+  <title>IT Regime Forfettario Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT Regime Forfettario</strong>
+          <span class="region-badge" data-text="regionBadge">Italy · IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual net take-home</span>
+        <span id="statusPill" class="status-pill" data-status="safe">Within €85k cap</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <div class="hero-sub">
+          <span id="netMonthlyValue" class="sub-metric" dir="ltr">€0 / mo</span>
+          <span id="effectiveRateValue" class="sub-metric muted" dir="ltr">0.0%</span>
+        </div>
+      </div>
+
+      <div class="cap-block">
+        <div class="cap-row">
+          <span id="headroomLabel" class="muted" data-text="headroomLabel">Headroom to €85,000 cap</span>
+          <strong id="headroomValue" class="num" dir="ltr">€0</strong>
+        </div>
+        <svg id="capSvg" viewBox="0 0 600 32" role="img" aria-label="Cap progress gauge"></svg>
+      </div>
+
+      <div class="split-block">
+        <div class="split-head">
+          <span class="label" data-text="capGaugeLabel">Annual breakdown</span>
+          <div class="legend" dir="ltr">
+            <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+            <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax</span></span>
+            <span class="leg-item"><i class="swatch swatch-inps"></i><span data-text="legendInps">INPS</span></span>
+            <span class="leg-item"><i class="swatch swatch-bollo"></i><span data-text="legendBollo">Bollo</span></span>
+          </div>
+        </div>
+        <svg id="splitSvg" viewBox="0 0 600 18" role="img" aria-label="Income split bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGross">Gross revenue</span>
+          <strong id="bdGross" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdProfitLabel">ATECO profit (78%)</span>
+          <strong id="bdCoeffProfit" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInps">INPS</span>
+          <strong id="bdInps" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxable">Taxable base</span>
+          <strong id="bdTaxable" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdTaxLabel">Flat tax (5%)</span>
+          <strong id="bdTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdNet">Net annual</span>
+          <strong id="bdNet" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <div class="compare-strip">
+        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8"/><path d="M16 7h4v4"/></svg>
+        <span id="compareText" class="num"></span>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareBtn">Share summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="rateLabel">Flat tax rate (Imposta Sostitutiva)</span>
+        <div class="rate-row" role="group">
+          <button type="button" class="seg-btn" data-rate="5">
+            <strong data-text="rate5">5% Startup</strong>
+            <small data-text="rate5Sub">First 5 tax years</small>
+          </button>
+          <button type="button" class="seg-btn" data-rate="15">
+            <strong data-text="rate15">15% Standard</strong>
+            <small data-text="rate15Sub">Ordinary rate</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="gross" class="label" data-text="grossLabel">Annual gross revenue (Fatturato €)</label>
+          <div class="preset-row" role="group" aria-label="Revenue presets">
+            <button type="button" class="pill-xs" data-preset="30000">€30k</button>
+            <button type="button" class="pill-xs" data-preset="50000">€50k</button>
+            <button type="button" class="pill-xs" data-preset="65000">€65k</button>
+            <button type="button" class="pill-xs" data-preset="85000">€85k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-1000">−1k</button>
+          <input id="gross" type="number" inputmode="numeric" min="0" max="150000" step="500" value="45000">
+          <button id="grossUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <input id="grossRange" type="range" min="0" max="120000" step="500" value="45000" aria-label="Gross revenue slider">
+        <small id="ricaviEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="atecoLabel">ATECO profitability coefficient (40%–86%)</span>
+        <div class="ateco-grid" role="group">
+          <button type="button" class="chip-btn" data-ateco="78" data-text="ateco78">78% · Tech / Prof.</button>
+          <button type="button" class="chip-btn" data-ateco="67" data-text="ateco67">67% · Other Services</button>
+          <button type="button" class="chip-btn" data-ateco="86" data-text="ateco86">86% · Construction</button>
+          <button type="button" class="chip-btn" data-ateco="62" data-text="ateco62">62% · Trade Agents</button>
+          <button type="button" class="chip-btn" data-ateco="54" data-text="ateco54">54% · Street Trade</button>
+          <button type="button" class="chip-btn" data-ateco="40" data-text="ateco40">40% · Retail / Food</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="inpsLabel">INPS social security regime</span>
+        <div class="inps-grid" role="group">
+          <button type="button" class="seg-btn" data-inps="gs">
+            <strong data-text="inpsGs">Gestione Separata</strong>
+            <small data-text="inpsGsSub">26.07% · No fixed min.</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="artigiani">
+            <strong data-text="inpsArt">Artigiani</strong>
+            <small data-text="inpsArtSub">~€4,461 min + 24%</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="commercianti">
+            <strong data-text="inpsCom">Commercianti</strong>
+            <small data-text="inpsComSub">~€4,550 min + 24.48%</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="esente">
+            <strong data-text="inpsEsente">Exempt / Cassa</strong>
+            <small data-text="inpsEsenteSub">0% INPS here</small>
+          </button>
+        </div>
+        <button id="inpsDiscountBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="inpsDiscountBtn">
+          Apply −35% Forfettario INPS discount (Artigiani / Commercianti)
+        </button>
+        <small id="inpsDiscountHint" class="muted"></small>
+      </div>
+
+      <div class="field bollo-box">
+        <div class="label-row">
+          <span class="label" data-text="bolloLabel">€2 Marca da Bollo (invoices &gt; €77.47)</span>
+          <strong id="bolloTotalValue" class="muted num" dir="ltr"></strong>
+        </div>
+        <div class="bollo-grid">
+          <div class="stepper">
+            <button id="invoicesDown" type="button" aria-label="-1">−1</button>
+            <input id="invoices" type="number" inputmode="numeric" min="0" max="1000" step="1" value="12" aria-label="Invoices over 77.47">
+            <button id="invoicesUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <div class="bollo-modes" role="group">
+            <button type="button" class="chip-btn" data-bollo="client" data-text="bolloClient">Billed to client (rivalsa)</button>
+            <button type="button" class="chip-btn" data-bollo="absorbed" data-text="bolloAbsorbed">Absorbed by you</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="constantsHeading">2025–2026 Official Constants Basis</h3>
+      <p data-text="constantsNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="it-forfettario.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-forfettario&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
