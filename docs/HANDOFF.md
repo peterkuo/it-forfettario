@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs it-forfettario
 - 不試算隔年 *acconti*（6 月／11 月預繳現金流）；另各私人職業公會（*Casse Professionali*）費率需改選「Exempt / Cassa」或請會計師確認。
 - 下一步：由 **GH 發布員**單線建倉 `peterkuo/it-forfettario`、推送 `main`、啟用 Pages 與投遞 `directory-queue`（`data-region="IT"`、`Beta`）。
 - 未來轉正（移除 `Beta`）前須補齊全 18 語系 UI 評估、5 角色黑盒假人驗貨（Persona QA）與實機 Safari / Chrome 安裝測試。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:16:43.966Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/it-forfettario（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/it-forfettario/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs it-forfettario --sync --queue` 投遞至 `webApps` 待合批收錄。
