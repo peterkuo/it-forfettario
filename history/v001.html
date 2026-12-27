@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="en" data-region="IT">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT Regime Forfettario Calc — offline Italian Partita IVA flat-tax calculator (5%/15%, €85k cap, ATECO 40%-86%, INPS & €2 marca da bollo).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT Regime Forfettario Calc">
+  <meta property="og:description" content="Calculate Italian Regime Forfettario net income, 5% startup vs 15% standard tax, €85k/€100k cap headroom, INPS and €2 marca da bollo offline.">
+  <title>IT Regime Forfettario Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --tax: #c27d2c;
+  --inps: #5d707f;
+  --bollo: #9d998b;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active:not(:disabled) { filter: brightness(0.92) }
+button:disabled { opacity: 0.52; cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="near"],
+.status-pill[data-status="exit-next"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="exit-now"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netAnnualValue {
+  font-size: clamp(2.1rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.cap-block, .split-block {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cap-row, .split-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+#capSvg, #splitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-tax { background: var(--tax) }
+.swatch-inps { background: var(--inps) }
+.swatch-bollo { background: var(--bollo) }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.compare-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rate-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"],
+.chip-btn[aria-pressed="true"],
+.toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-xs {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-xs[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.ateco-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chip-btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.inps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.toggle-btn {
+  text-align: start;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 10px 12px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.bollo-box {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.bollo-grid {
+  display: grid;
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.bollo-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ateco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .inps-grid { grid-template-columns: 1fr }
+  .bollo-grid { grid-template-columns: 1fr }
+  .hero-sub { align-items: flex-start }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT Regime Forfettario</strong>
+          <span class="region-badge" data-text="regionBadge">Italy · IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual net take-home</span>
+        <span id="statusPill" class="status-pill" data-status="safe">Within €85k cap</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <div class="hero-sub">
+          <span id="netMonthlyValue" class="sub-metric" dir="ltr">€0 / mo</span>
+          <span id="effectiveRateValue" class="sub-metric muted" dir="ltr">0.0%</span>
+        </div>
+      </div>
+
+      <div class="cap-block">
+        <div class="cap-row">
+          <span id="headroomLabel" class="muted" data-text="headroomLabel">Headroom to €85,000 cap</span>
+          <strong id="headroomValue" class="num" dir="ltr">€0</strong>
+        </div>
+        <svg id="capSvg" viewBox="0 0 600 32" role="img" aria-label="Cap progress gauge"></svg>
+      </div>
+
+      <div class="split-block">
+        <div class="split-head">
+          <span class="label" data-text="capGaugeLabel">Annual breakdown</span>
+          <div class="legend" dir="ltr">
+            <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+            <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax</span></span>
+            <span class="leg-item"><i class="swatch swatch-inps"></i><span data-text="legendInps">INPS</span></span>
+            <span class="leg-item"><i class="swatch swatch-bollo"></i><span data-text="legendBollo">Bollo</span></span>
+          </div>
+        </div>
+        <svg id="splitSvg" viewBox="0 0 600 18" role="img" aria-label="Income split bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGross">Gross revenue</span>
+          <strong id="bdGross" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdProfitLabel">ATECO profit (78%)</span>
+          <strong id="bdCoeffProfit" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInps">INPS</span>
+          <strong id="bdInps" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxable">Taxable base</span>
+          <strong id="bdTaxable" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdTaxLabel">Flat tax (5%)</span>
+          <strong id="bdTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdNet">Net annual</span>
+          <strong id="bdNet" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <div class="compare-strip">
+        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8"/><path d="M16 7h4v4"/></svg>
+        <span id="compareText" class="num"></span>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareBtn">Share summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="rateLabel">Flat tax rate (Imposta Sostitutiva)</span>
+        <div class="rate-row" role="group">
+          <button type="button" class="seg-btn" data-rate="5">
+            <strong data-text="rate5">5% Startup</strong>
+            <small data-text="rate5Sub">First 5 tax years</small>
+          </button>
+          <button type="button" class="seg-btn" data-rate="15">
+            <strong data-text="rate15">15% Standard</strong>
+            <small data-text="rate15Sub">Ordinary rate</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="gross" class="label" data-text="grossLabel">Annual gross revenue (Fatturato €)</label>
+          <div class="preset-row" role="group" aria-label="Revenue presets">
+            <button type="button" class="pill-xs" data-preset="30000">€30k</button>
+            <button type="button" class="pill-xs" data-preset="50000">€50k</button>
+            <button type="button" class="pill-xs" data-preset="65000">€65k</button>
+            <button type="button" class="pill-xs" data-preset="85000">€85k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-1000">−1k</button>
+          <input id="gross" type="number" inputmode="numeric" min="0" max="150000" step="500" value="45000">
+          <button id="grossUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <input id="grossRange" type="range" min="0" max="120000" step="500" value="45000" aria-label="Gross revenue slider">
+        <small id="ricaviEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="atecoLabel">ATECO profitability coefficient (40%–86%)</span>
+        <div class="ateco-grid" role="group">
+          <button type="button" class="chip-btn" data-ateco="78" data-text="ateco78">78% · Tech / Prof.</button>
+          <button type="button" class="chip-btn" data-ateco="67" data-text="ateco67">67% · Other Services</button>
+          <button type="button" class="chip-btn" data-ateco="86" data-text="ateco86">86% · Construction</button>
+          <button type="button" class="chip-btn" data-ateco="62" data-text="ateco62">62% · Trade Agents</button>
+          <button type="button" class="chip-btn" data-ateco="54" data-text="ateco54">54% · Street Trade</button>
+          <button type="button" class="chip-btn" data-ateco="40" data-text="ateco40">40% · Retail / Food</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="inpsLabel">INPS social security regime</span>
+        <div class="inps-grid" role="group">
+          <button type="button" class="seg-btn" data-inps="gs">
+            <strong data-text="inpsGs">Gestione Separata</strong>
+            <small data-text="inpsGsSub">26.07% · No fixed min.</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="artigiani">
+            <strong data-text="inpsArt">Artigiani</strong>
+            <small data-text="inpsArtSub">~€4,461 min + 24%</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="commercianti">
+            <strong data-text="inpsCom">Commercianti</strong>
+            <small data-text="inpsComSub">~€4,550 min + 24.48%</small>
+          </button>
+          <button type="button" class="seg-btn" data-inps="esente">
+            <strong data-text="inpsEsente">Exempt / Cassa</strong>
+            <small data-text="inpsEsenteSub">0% INPS here</small>
+          </button>
+        </div>
+        <button id="inpsDiscountBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="inpsDiscountBtn">
+          Apply −35% Forfettario INPS discount (Artigiani / Commercianti)
+        </button>
+        <small id="inpsDiscountHint" class="muted"></small>
+      </div>
+
+      <div class="field bollo-box">
+        <div class="label-row">
+          <span class="label" data-text="bolloLabel">€2 Marca da Bollo (invoices &gt; €77.47)</span>
+          <strong id="bolloTotalValue" class="muted num" dir="ltr"></strong>
+        </div>
+        <div class="bollo-grid">
+          <div class="stepper">
+            <button id="invoicesDown" type="button" aria-label="-1">−1</button>
+            <input id="invoices" type="number" inputmode="numeric" min="0" max="1000" step="1" value="12" aria-label="Invoices over 77.47">
+            <button id="invoicesUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <div class="bollo-modes" role="group">
+            <button type="button" class="chip-btn" data-bollo="client" data-text="bolloClient">Billed to client (rivalsa)</button>
+            <button type="button" class="chip-btn" data-bollo="absorbed" data-text="bolloAbsorbed">Absorbed by you</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="constantsHeading">2025–2026 Official Constants Basis</h3>
+      <p data-text="constantsNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-forfettario&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';</script>
+<script>
+'use strict';
+
+// (A)-class Italy-specific app: UI supports Italian (it) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IT Regime Forfettario",
+    "regionBadge": "Italy · IT Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated annual net take-home",
+    "monthlySuffix": "/ mo",
+    "effectiveLabel": "{pct}% total tax + INPS",
+    "statusSafe": "Within €85k cap",
+    "statusNear": "Approaching €85k cap",
+    "statusExitNext": "€85k–€100k: Ordinario next year",
+    "statusExitNow": "> €100k: Immediate IVA exit",
+    "headroomLabel": "Headroom to €85,000 cap",
+    "overCapLabel": "Over €85,000 cap by",
+    "capGaugeLabel": "Annual revenue vs €85k / €100k limits",
+    "legendNet": "Net",
+    "legendTax": "Flat tax",
+    "legendInps": "INPS",
+    "legendBollo": "Bollo",
+    "bdGross": "Gross revenue",
+    "bdProfit": "ATECO profit ({pct}%)",
+    "bdInps": "INPS",
+    "bdTaxable": "Taxable base",
+    "bdTax": "Flat tax ({rate}%)",
+    "bdNet": "Net annual",
+    "compareStartupSave": "5% Startup saves {yr}/yr ({mo}/mo) vs 15% Standard",
+    "compareStandardDiff": "15% Standard costs {yr}/yr ({mo}/mo) more than 5% Startup",
+    "shareBtn": "Share summary",
+    "resetBtn": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "shared": "Summary shared.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Italy 2025–2026 Legge di Bilancio & INPS). Not official tax or commercialista advice.",
+    "rateLabel": "Flat tax rate (Imposta Sostitutiva)",
+    "rate5": "5% Startup",
+    "rate5Sub": "First 5 tax years",
+    "rate15": "15% Standard",
+    "rate15Sub": "Ordinary rate",
+    "grossLabel": "Annual gross revenue (Fatturato €)",
+    "ricaviEquiv": "Taxable ricavi: {amt} (incl. billed bollo)",
+    "atecoLabel": "ATECO profitability coefficient (40%–86%)",
+    "ateco78": "78% · Tech / Prof.",
+    "ateco67": "67% · Other Services",
+    "ateco86": "86% · Construction",
+    "ateco62": "62% · Trade Agents",
+    "ateco54": "54% · Street Trade",
+    "ateco40": "40% · Retail / Food",
+    "inpsLabel": "INPS social security regime",
+    "inpsGs": "Gestione Separata",
+    "inpsGsSub": "26.07% · No fixed min.",
+    "inpsArt": "Artigiani",
+    "inpsArtSub": "~€4,461 min + 24%",
+    "inpsCom": "Commercianti",
+    "inpsComSub": "~€4,550 min + 24.48%",
+    "inpsEsente": "Exempt / Cassa",
+    "inpsEsenteSub": "0% INPS here",
+    "inpsDiscountBtn": "Apply −35% Forfettario INPS discount (Artigiani / Commercianti)",
+    "inpsDiscountNA": "−35% discount applies only to Artigiani & Commercianti (not Gestione Separata)",
+    "bolloLabel": "€2 Marca da Bollo (invoices > €77.47)",
+    "bolloCountLabel": "Invoices > €77.47 / yr",
+    "bolloClient": "Billed to client (rivalsa)",
+    "bolloAbsorbed": "Absorbed by you",
+    "bolloSummary": "{n} × €2 = {total}/yr · > €77.47 threshold",
+    "regionHeading": "Applicable Country & Disclaimer",
+    "regionNotice": "Designed strictly for Italy’s Regime Forfettario (IT). Local estimation only — not official tax, legal, or commercialista advice. Confirm your ATECO code, startup eligibility, INPS position, and acconti schedule with a licensed commercialista.",
+    "constantsHeading": "2025–2026 Official Constants Basis",
+    "constantsNotice": "Legge di Bilancio 2025–2026 & Agenzia delle Entrate: €85,000 cap (next-year exit), €100,000 immediate IVA exit, €35,000 employee-income compatibility cap, 5%/15% imposta sostitutiva, ATECO 40%–86%, €2 marca da bollo on invoices > €77.47 (counts as ricavi if billed to client, Interpello 428/2022). INPS 2025–2026: Gestione Separata 26.07%; Artigiani/Commercianti minimal €18,555 (~€4,461 / ~€4,550 fixed) + optional −35% forfettario reduction.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "IT Regime Forfettario ({rate}% · ATECO {ateco}%)\nGross: {gross} · INPS ({inps}): {inpsAmt} · Tax: {taxAmt}\nEst. Net: {netYr}/yr ({netMo}/mo · {eff}% burden)\n€85k Cap Status: {status}"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Calcolo Regime Forfettario",
+    "regionBadge": "Solo Italia · IT",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida e Regole",
+    "close": "Chiudi",
+    "heroLabel": "Netto annuo stimato",
+    "monthlySuffix": "/ mese",
+    "effectiveLabel": "{pct}% carico fiscale + INPS",
+    "statusSafe": "Entro soglia €85.000",
+    "statusNear": "Vicino a soglia €85.000",
+    "statusExitNext": "€85k–€100k: Ordinario anno prossimo",
+    "statusExitNow": "> €100k: Uscita immediata con IVA",
+    "headroomLabel": "Margine alla soglia €85.000",
+    "overCapLabel": "Oltre soglia €85.000 di",
+    "capGaugeLabel": "Fatturato annuo vs limiti €85k / €100k",
+    "legendNet": "Netto",
+    "legendTax": "Imposta",
+    "legendInps": "INPS",
+    "legendBollo": "Bollo",
+    "bdGross": "Fatturato lordo",
+    "bdProfit": "Reddito lordo ({pct}%)",
+    "bdInps": "Contributi INPS",
+    "bdTaxable": "Imponibile netto",
+    "bdTax": "Imposta ({rate}%)",
+    "bdNet": "Netto annuo",
+    "compareStartupSave": "Startup 5% fa risparmiare {yr}/anno ({mo}/mese) rispetto al 15%",
+    "compareStandardDiff": "Ordinaria 15% costa {yr}/anno ({mo}/mese) in più rispetto al 5%",
+    "shareBtn": "Condividi riepilogo",
+    "resetBtn": "Azzera",
+    "copied": "Riepilogo copiato negli appunti.",
+    "shared": "Riepilogo condiviso.",
+    "copyFallback": "Copia non riuscita. Seleziona e copia dallo schermo.",
+    "resetDone": "Valori ripristinati.",
+    "undo": "Annulla",
+    "disclaimerShort": "Solo stima locale (Legge di Bilancio 2025–2026 e aliquote INPS). Non sostituisce un commercialista.",
+    "rateLabel": "Aliquota Imposta Sostitutiva",
+    "rate5": "5% Startup",
+    "rate5Sub": "Primi 5 anni",
+    "rate15": "15% Ordinaria",
+    "rate15Sub": "Aliquota standard",
+    "grossLabel": "Fatturato annuo incassato (€)",
+    "ricaviEquiv": "Ricavi fiscali: {amt} (incluso bollo addebitato)",
+    "atecoLabel": "Coefficiente di redditività ATECO (40%–86%)",
+    "ateco78": "78% · Tech / Prof.",
+    "ateco67": "67% · Altri Servizi",
+    "ateco86": "86% · Costruzioni",
+    "ateco62": "62% · Intermediari",
+    "ateco54": "54% · Ambulanti",
+    "ateco40": "40% · Commercio / Bar",
+    "inpsLabel": "Gestione previdenziale INPS",
+    "inpsGs": "Gestione Separata",
+    "inpsGsSub": "26,07% · Senza fisso",
+    "inpsArt": "Artigiani",
+    "inpsArtSub": "~€4.461 min + 24%",
+    "inpsCom": "Commercianti",
+    "inpsComSub": "~€4.550 min + 24,48%",
+    "inpsEsente": "Esente / Cassa",
+    "inpsEsenteSub": "0% INPS qui",
+    "inpsDiscountBtn": "Applica riduzione INPS −35% Forfettario (Artigiani / Commercianti)",
+    "inpsDiscountNA": "Riduzione −35% valida solo per Artigiani e Commercianti (non Gestione Separata)",
+    "bolloLabel": "Marca da bollo €2 (fatture > €77,47)",
+    "bolloCountLabel": "Fatture > €77,47 / anno",
+    "bolloClient": "Addebitata al cliente (rivalsa)",
+    "bolloAbsorbed": "A tuo carico",
+    "bolloSummary": "{n} × €2 = {total}/anno · soglia > €77,47",
+    "regionHeading": "Paese di applicazione e avvertenze",
+    "regionNotice": "Strumento dedicato esclusivamente al Regime Forfettario italiano (IT). Stima locale a solo scopo informativo: non costituisce consulenza fiscale, contabile o legale. Verifica codice ATECO, requisiti startup, posizione INPS e calendario acconti con il tuo commercialista.",
+    "constantsHeading": "Fonti e costanti ufficiali 2025–2026",
+    "constantsNotice": "Legge di Bilancio 2025–2026 & Agenzia delle Entrate: limite ricavi €85.000 (uscita anno successivo), €100.000 uscita immediata con IVA, soglia reddito dipendente €35.000, imposta sostitutiva 5%/15%, coefficienti ATECO 40%–86%, bollo virtuale €2 oltre €77,47 (concorre ai ricavi se in rivalsa, Interpello 428/2022). INPS 2025–2026: Gestione Separata 26,07%; Artigiani/Commercianti minimale €18.555 (~€4.461 / ~€4.550 fissi) + riduzione opzionale −35%.",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "summaryTemplate": "Regime Forfettario IT ({rate}% · ATECO {ateco}%)\nFatturato: {gross} · INPS ({inps}): {inpsAmt} · Imposta: {taxAmt}\nNetto stimato: {netYr}/anno ({netMo}/mese · {eff}% carico)\nStato soglia €85k: {status}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure calculation engine for Italian Regime Forfettario (Legge di Bilancio 2025–2026 & INPS 2025–2026).
+// Local estimation only — not official tax or commercialista advice.
+
+const CAP_STANDARD = 85000;
+const CAP_IMMEDIATE_EXIT = 100000;
+const BOLLO_THRESHOLD = 77.47;
+const BOLLO_UNIT = 2;
+
+// 2025–2026 INPS reference parameters
+const INPS_GS_RATE = 0.2607; // Gestione Separata (25% IVS + 0.72% + 0.35% ISCRO)
+const INPS_MINIMAL_INCOME = 18555;
+const INPS_MAX_BAND1 = 55448;
+const INPS_CEILING = 105000;
+const INPS_ART_FIXED = 4460.64; // ~24% of €18,555 + €7.44 maternità
+const INPS_COM_FIXED = 4549.70; // ~24.48% of €18,555 + €7.44 maternità
+const INPS_ART_RATE1 = 0.24;
+const INPS_ART_RATE2 = 0.25;
+const INPS_COM_RATE1 = 0.2448;
+const INPS_COM_RATE2 = 0.2548;
+
+const VALID_ATECO = [40, 54, 62, 67, 78, 86];
+const VALID_INPS = ['gs', 'artigiani', 'commercianti', 'esente'];
+
+function clamp(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const taxRate = Number(input.taxRate) === 15 ? 15 : 5;
+  const grossRevenue = Math.round(clamp(input.grossRevenue, 0, 150000, 45000));
+  const rawAteco = Math.round(clamp(input.atecoCoeff, 40, 86, 78));
+  const atecoCoeff = VALID_ATECO.includes(rawAteco) ? rawAteco : 78;
+  const inpsMode = VALID_INPS.includes(input.inpsMode) ? input.inpsMode : 'gs';
+  const inpsDiscount35 = Boolean(input.inpsDiscount35) && (inpsMode === 'artigiani' || inpsMode === 'commercianti');
+  const invoicesCount = Math.round(clamp(input.invoicesCount, 0, 1000, 12));
+  const bolloMode = input.bolloMode === 'absorbed' ? 'absorbed' : 'client';
+
+  return {
+    schemaVersion: 1,
+    taxRate,
+    grossRevenue,
+    atecoCoeff,
+    inpsMode,
+    inpsDiscount35,
+    invoicesCount,
+    bolloMode
+  };
+}
+
+function calculateInps(grossProfit, inpsMode, inpsDiscount35) {
+  if (inpsMode === 'esente') return 0;
+  if (inpsMode === 'gs') {
+    return Math.max(0, grossProfit) * INPS_GS_RATE;
+  }
+
+  const isCom = inpsMode === 'commercianti';
+  const fixed = isCom ? INPS_COM_FIXED : INPS_ART_FIXED;
+  const r1 = isCom ? INPS_COM_RATE1 : INPS_ART_RATE1;
+  const r2 = isCom ? INPS_COM_RATE2 : INPS_ART_RATE2;
+
+  let total = fixed;
+  if (grossProfit > INPS_MINIMAL_INCOME) {
+    const band1 = Math.min(grossProfit, INPS_MAX_BAND1) - INPS_MINIMAL_INCOME;
+    total += band1 * r1;
+    if (grossProfit > INPS_MAX_BAND1) {
+      const band2 = Math.min(grossProfit, INPS_CEILING) - INPS_MAX_BAND1;
+      total += band2 * r2;
+    }
+  }
+
+  if (inpsDiscount35) total *= 0.65;
+  return total;
+}
+
+function evaluateScenario(config, overrideRate) {
+  const cfg = normalizeConfig(config);
+  const rate = overrideRate ?? cfg.taxRate;
+  const bolloTotal = cfg.invoicesCount * BOLLO_UNIT;
+  // Agenzia delle Entrate Interpello 428/2022: €2 bollo charged to client counts as ricavi.
+  const taxableRicavi = cfg.bolloMode === 'client' ? cfg.grossRevenue + bolloTotal : cfg.grossRevenue;
+  const grossProfit = taxableRicavi * (cfg.atecoCoeff / 100);
+  const inps = calculateInps(grossProfit, cfg.inpsMode, cfg.inpsDiscount35);
+  const taxableBase = Math.max(0, grossProfit - inps);
+  const flatTax = taxableBase * (rate / 100);
+  const outOfPocketBollo = cfg.bolloMode === 'absorbed' ? bolloTotal : 0;
+  const totalBurden = inps + flatTax + outOfPocketBollo;
+  const netAnnual = cfg.grossRevenue - totalBurden;
+  const effectivePct = cfg.grossRevenue > 0 ? (totalBurden / cfg.grossRevenue) * 100 : 0;
+
+  return {
+    rate,
+    grossRevenue: cfg.grossRevenue,
+    taxableRicavi,
+    bolloTotal,
+    outOfPocketBollo,
+    grossProfit,
+    inps,
+    taxableBase,
+    flatTax,
+    totalBurden,
+    netAnnual,
+    netMonthly: netAnnual / 12,
+    effectivePct
+  };
+}
+
+function calculateForfettario(input = {}) {
+  const config = normalizeConfig(input);
+  const active = evaluateScenario(config, config.taxRate);
+  const altRate = config.taxRate === 5 ? 15 : 5;
+  const alternative = evaluateScenario(config, altRate);
+
+  const net5 = config.taxRate === 5 ? active.netAnnual : alternative.netAnnual;
+  const net15 = config.taxRate === 15 ? active.netAnnual : alternative.netAnnual;
+  const startupDeltaAnnual = net5 - net15;
+
+  const headroomTo85k = CAP_STANDARD - active.taxableRicavi;
+  const headroomTo100k = CAP_IMMEDIATE_EXIT - active.taxableRicavi;
+
+  let capStatus = 'safe';
+  if (active.taxableRicavi > CAP_IMMEDIATE_EXIT) capStatus = 'exit-now';
+  else if (active.taxableRicavi > CAP_STANDARD) capStatus = 'exit-next';
+  else if (active.taxableRicavi >= 75000) capStatus = 'near';
+
+  return {
+    config,
+    ...active,
+    altRate,
+    altNetAnnual: alternative.netAnnual,
+    altFlatTax: alternative.flatTax,
+    startupDeltaAnnual,
+    headroomTo85k,
+    headroomTo100k,
+    capStatus
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    CAP_STANDARD,
+    CAP_IMMEDIATE_EXIT,
+    BOLLO_THRESHOLD,
+    BOLLO_UNIT,
+    INPS_GS_RATE,
+    INPS_MINIMAL_INCOME,
+    VALID_ATECO,
+    VALID_INPS,
+    normalizeConfig,
+    calculateInps,
+    evaluateScenario,
+    calculateForfettario
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'it-forfettario.language';
+const stateKey = 'it-forfettario.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  taxRate: 5,
+  grossRevenue: 45000,
+  atecoCoeff: 78,
+  inpsMode: 'gs',
+  inpsDiscount35: false,
+  invoicesCount: 12,
+  bolloMode: 'client'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:it-forfettario:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:it-forfettario:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:it-forfettario:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount) {
+  const num = Math.round(amount);
+  const abs = Math.abs(num).toLocaleString('en-US');
+  return (num < 0 ? '−€' : '€') + abs;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'it-forfettario', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:it-forfettario:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:it-forfettario:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderCapGauge(result) {
+  const svg = el('capSvg');
+  if (!svg) return;
+  const W = 600;
+  const barY = 4;
+  const barH = 12;
+  const maxScale = 110000;
+  const xOf = val => Math.min(W, Math.max(0, (val / maxScale) * W));
+
+  const fillColor = result.capStatus === 'exit-now'
+    ? '#a63429'
+    : (result.capStatus === 'exit-next' || result.capStatus === 'near')
+      ? '#9a5b13'
+      : '#2f5746';
+
+  const nodes = [
+    svgEl('rect', { x: 0, y: barY, width: W, height: barH, rx: 6, fill: '#ebe8dd' }),
+    svgEl('rect', {
+      x: xOf(CAP_STANDARD), y: barY,
+      width: xOf(CAP_IMMEDIATE_EXIT) - xOf(CAP_STANDARD), height: barH,
+      fill: '#9a5b13', 'fill-opacity': 0.22
+    }),
+    svgEl('rect', {
+      x: xOf(CAP_IMMEDIATE_EXIT), y: barY,
+      width: W - xOf(CAP_IMMEDIATE_EXIT), height: barH,
+      rx: 4, fill: '#a63429', 'fill-opacity': 0.22
+    }),
+    svgEl('rect', {
+      x: 0, y: barY,
+      width: Math.max(result.taxableRicavi > 0 ? 4 : 0, xOf(result.taxableRicavi)),
+      height: barH, rx: 6, fill: fillColor
+    }),
+    svgEl('line', {
+      x1: xOf(CAP_STANDARD), y1: 1, x2: xOf(CAP_STANDARD), y2: 19,
+      stroke: '#252f28', 'stroke-width': 1.5
+    }),
+    svgEl('text', {
+      x: xOf(CAP_STANDARD), y: 30, 'text-anchor': 'middle',
+      fill: '#5b665e', 'font-size': 11, 'font-weight': 600
+    }, '€85k'),
+    svgEl('line', {
+      x1: xOf(CAP_IMMEDIATE_EXIT), y1: 1, x2: xOf(CAP_IMMEDIATE_EXIT), y2: 19,
+      stroke: '#a63429', 'stroke-width': 1.5
+    }),
+    svgEl('text', {
+      x: xOf(CAP_IMMEDIATE_EXIT), y: 30, 'text-anchor': 'middle',
+      fill: '#a63429', 'font-size': 11, 'font-weight': 600
+    }, '€100k')
+  ];
+
+  svg.replaceChildren(...nodes);
+}
+
+function renderSplitBar(result) {
+  const svg = el('splitSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 18;
+  const total = Math.max(1, result.grossRevenue, result.netAnnual + result.flatTax + result.inps + result.outOfPocketBollo);
+  const netPos = Math.max(0, result.netAnnual);
+  const parts = [
+    { val: netPos, color: '#2f5746' },
+    { val: result.flatTax, color: '#c27d2c' },
+    { val: result.inps, color: '#5d707f' },
+    { val: result.outOfPocketBollo, color: '#9d998b' }
+  ];
+
+  const nodes = [
+    svgEl('rect', { x: 0, y: 2, width: W, height: 14, rx: 7, fill: '#ebe8dd' })
+  ];
+  let cursor = 0;
+  for (const p of parts) {
+    if (p.val <= 0) continue;
+    const w = (p.val / total) * W;
+    nodes.push(svgEl('rect', {
+      x: cursor.toFixed(1), y: 2, width: Math.max(2, w).toFixed(1), height: 14,
+      rx: cursor === 0 ? 4 : 0, fill: p.color
+    }));
+    cursor += w;
+  }
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateForfettario(state);
+  state = res.config;
+
+  // Status pill
+  const pill = el('statusPill');
+  const statusLabels = {
+    safe: t.statusSafe,
+    near: t.statusNear,
+    'exit-next': t.statusExitNext,
+    'exit-now': t.statusExitNow
+  };
+  pill.dataset.status = res.capStatus;
+  pill.textContent = statusLabels[res.capStatus];
+
+  // Hero numbers
+  el('netAnnualValue').textContent = formatEur(res.netAnnual);
+  el('netMonthlyValue').textContent = formatEur(res.netMonthly) + ' ' + t.monthlySuffix;
+  el('effectiveRateValue').textContent = t.effectiveLabel.replace('{pct}', res.effectivePct.toFixed(1));
+
+  if (res.headroomTo85k >= 0) {
+    el('headroomLabel').textContent = t.headroomLabel;
+    el('headroomValue').textContent = formatEur(res.headroomTo85k);
+  } else {
+    el('headroomLabel').textContent = t.overCapLabel;
+    el('headroomValue').textContent = '+' + formatEur(Math.abs(res.headroomTo85k));
+  }
+
+  // Breakdown cells
+  el('bdGross').textContent = formatEur(res.grossRevenue);
+  el('bdProfitLabel').textContent = t.bdProfit.replace('{pct}', String(state.atecoCoeff));
+  el('bdCoeffProfit').textContent = formatEur(res.grossProfit);
+  el('bdInps').textContent = '−' + formatEur(res.inps);
+  el('bdTaxable').textContent = formatEur(res.taxableBase);
+  el('bdTaxLabel').textContent = t.bdTax.replace('{rate}', String(state.taxRate));
+  el('bdTax').textContent = '−' + formatEur(res.flatTax);
+  el('bdNet').textContent = formatEur(res.netAnnual);
+
+  // 5% vs 15% comparison strip
+  const diffYr = Math.abs(res.startupDeltaAnnual);
+  const diffMo = diffYr / 12;
+  const cmpKey = state.taxRate === 5 ? 'compareStartupSave' : 'compareStandardDiff';
+  el('compareText').textContent = t[cmpKey]
+    .replace('{yr}', formatEur(diffYr))
+    .replace('{mo}', formatEur(diffMo));
+
+  // Segmented buttons active states
+  for (const btn of document.querySelectorAll('[data-rate]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.rate) === state.taxRate));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.grossRevenue));
+  }
+  for (const btn of document.querySelectorAll('[data-ateco]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.ateco) === state.atecoCoeff));
+  }
+  for (const btn of document.querySelectorAll('[data-inps]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.inps === state.inpsMode));
+  }
+  for (const btn of document.querySelectorAll('[data-bollo]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.bollo === state.bolloMode));
+  }
+
+  // INPS 35% discount availability
+  const discountAllowed = state.inpsMode === 'artigiani' || state.inpsMode === 'commercianti';
+  const discountBtn = el('inpsDiscountBtn');
+  discountBtn.disabled = !discountAllowed;
+  discountBtn.setAttribute('aria-pressed', String(discountAllowed && state.inpsDiscount35));
+  el('inpsDiscountHint').textContent = discountAllowed ? '' : t.inpsDiscountNA;
+
+  // Input sync
+  const grossInput = el('gross');
+  if (document.activeElement !== grossInput) grossInput.value = String(state.grossRevenue);
+  el('grossRange').value = String(Math.min(120000, state.grossRevenue));
+  el('ricaviEquiv').textContent = state.bolloMode === 'client' && res.bolloTotal > 0
+    ? t.ricaviEquiv.replace('{amt}', formatEur(res.taxableRicavi))
+    : '';
+
+  const invInput = el('invoices');
+  if (document.activeElement !== invInput) invInput.value = String(state.invoicesCount);
+  el('bolloTotalValue').textContent = t.bolloSummary
+    .replace('{n}', String(state.invoicesCount))
+    .replace('{total}', formatEur(res.bolloTotal));
+
+  renderCapGauge(res);
+  renderSplitBar(res);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-rate]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxRate: Number(btn.dataset.rate) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, grossRevenue: Number(btn.dataset.preset) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-ateco]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, atecoCoeff: Number(btn.dataset.ateco) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-inps]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, inpsMode: btn.dataset.inps });
+    saveState();
+    render();
+  };
+}
+
+el('inpsDiscountBtn').onclick = () => {
+  if (el('inpsDiscountBtn').disabled) return;
+  state = normalizeConfig({ ...state, inpsDiscount35: !state.inpsDiscount35 });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-bollo]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, bolloMode: btn.dataset.bollo });
+    saveState();
+    render();
+  };
+}
+
+function updateGross(next) {
+  state = normalizeConfig({ ...state, grossRevenue: next });
+  saveState();
+  render();
+}
+
+el('grossDown').onclick = () => updateGross(state.grossRevenue - 1000);
+el('grossUp').onclick = () => updateGross(state.grossRevenue + 1000);
+el('gross').oninput = () => {
+  const v = Number(el('gross').value);
+  if (Number.isFinite(v) && v >= 0) updateGross(v);
+};
+el('gross').onblur = () => { el('gross').value = String(state.grossRevenue); };
+el('grossRange').oninput = () => updateGross(Number(el('grossRange').value));
+
+function updateInvoices(next) {
+  state = normalizeConfig({ ...state, invoicesCount: next });
+  saveState();
+  render();
+}
+
+el('invoicesDown').onclick = () => updateInvoices(state.invoicesCount - 1);
+el('invoicesUp').onclick = () => updateInvoices(state.invoicesCount + 1);
+el('invoices').oninput = () => {
+  const v = Number(el('invoices').value);
+  if (Number.isFinite(v) && v >= 0) updateInvoices(v);
+};
+el('invoices').onblur = () => { el('invoices').value = String(state.invoicesCount); };
+
+el('shareBtn').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateForfettario(state);
+  const inpsNames = {
+    gs: t.inpsGs,
+    artigiani: t.inpsArt,
+    commercianti: t.inpsCom,
+    esente: t.inpsEsente
+  };
+  const statusLabels = {
+    safe: t.statusSafe,
+    near: t.statusNear,
+    'exit-next': t.statusExitNext,
+    'exit-now': t.statusExitNow
+  };
+  const summary = t.summaryTemplate
+    .replace('{rate}', String(state.taxRate))
+    .replace('{ateco}', String(state.atecoCoeff))
+    .replace('{gross}', formatEur(res.grossRevenue))
+    .replace('{inps}', inpsNames[state.inpsMode])
+    .replace('{inpsAmt}', formatEur(res.inps))
+    .replace('{taxAmt}', formatEur(res.flatTax))
+    .replace('{netYr}', formatEur(res.netAnnual))
+    .replace('{netMo}', formatEur(res.netMonthly))
+    .replace('{eff}', res.effectivePct.toFixed(1))
+    .replace('{status}', statusLabels[res.capStatus]);
+
+  if (navigator.share && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appTitle, text: summary });
+      showToast(t.shared);
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(summary);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'it-forfettario-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
