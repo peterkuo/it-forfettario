@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IT-FORFETTARIO-REV: Strict non-negative EUR parser (0.00..1000000.00, 2dp cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "annualRevenueField": {
+      "kind": "field",
+      "basis": "Annual collected revenue in EUR (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "atecoCoeffField": {
+      "kind": "field",
+      "basis": "Statutory Allegato 4 ATECO profitability coefficient enum (40, 54, 62, 67, 78, 86)",
+      "regional": true
+    },
+    "inpsPaidField": {
+      "kind": "field",
+      "basis": "Cash-paid deductible INPS contributions in EUR (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "isStartup5PctField": {
+      "kind": "field",
+      "basis": "Startup 5% rate flag enum (false = 15% standard, true = 5% startup)",
+      "regional": true
+    },
+    "priorYearEmploymentField": {
+      "kind": "field",
+      "basis": "Prior-year employment/pension income in EUR (0.00..1000000.00, cap <= €35,000.00)",
+      "regional": true
+    },
+    "revenue85kCap": {
+      "kind": "boundary",
+      "basis": "Legge 190/2014 Art. 1 c. 54: €85,000.00 standard cap (<= €85,000 stays; > €85,000 exits)",
+      "regional": true
+    },
+    "revenue100kImmediateExit": {
+      "kind": "boundary",
+      "basis": "Legge 190/2014 Art. 1 c. 71: €100,000.00 immediate exit cliff (> €100,000 triggers immediate IVA & ordinary regime)",
+      "regional": true
+    },
+    "employment35kCap": {
+      "kind": "boundary",
+      "basis": "Legge di Bilancio 2025/2026: €35,000.00 prior-year employment income eligibility cap (<= €35,000 eligible; > €35,000 ineligible)",
+      "regional": true
+    }
+  }
+}

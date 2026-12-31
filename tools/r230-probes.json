@@ -1,0 +1,247 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "50,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "50000",
+        5000000
+      ],
+      [
+        "50000.00",
+        5000000
+      ],
+      [
+        "85000.01",
+        8500001
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "50000.123",
+        null
+      ]
+    ],
+    "basis": "IT-FORFETTARIO-REV: Strict non-negative EUR parser (0.00..1000000.00, 2dp cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "annualRevenueField": {
+      "field": "annualRevenueEur",
+      "outputId": "grossTaxableEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "50000.00",
+        3900000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "50,000.00",
+          null
+        ],
+        [
+          "50000.123",
+          null
+        ]
+      ],
+      "basis": "Annual collected revenue in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "atecoCoeffField": {
+      "field": "atecoCoeffPct",
+      "outputId": "grossTaxableEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "40",
+        2000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "50",
+          null
+        ],
+        [
+          "73",
+          null
+        ],
+        [
+          "90",
+          null
+        ]
+      ],
+      "basis": "Statutory Allegato 4 ATECO profitability coefficient enum (40, 54, 62, 67, 78, 86)"
+    },
+    "inpsPaidField": {
+      "field": "inpsPaidEur",
+      "outputId": "netTaxableEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "9000.00",
+        3000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "9,000.00",
+          null
+        ],
+        [
+          "9000.123",
+          null
+        ]
+      ],
+      "basis": "Cash-paid deductible INPS contributions in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "isStartup5PctField": {
+      "field": "isStartup5Pct",
+      "outputId": "taxRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "true",
+        5
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "5",
+          null
+        ],
+        [
+          "yes",
+          null
+        ]
+      ],
+      "basis": "Startup 5% rate flag enum (false = 15% standard, true = 5% startup)"
+    },
+    "priorYearEmploymentField": {
+      "field": "priorYearEmploymentIncomeEur",
+      "outputId": "employmentEligible",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "35000.00",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "35,000.00",
+          null
+        ],
+        [
+          "35000.123",
+          null
+        ]
+      ],
+      "basis": "Prior-year employment/pension income in EUR (0.00..1000000.00, cap <= €35,000.00)"
+    }
+  },
+  "boundaries": {
+    "revenue85kCap": {
+      "field": "annualRevenueEur",
+      "outputId": "revenueEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "84999.99",
+        true
+      ],
+      "at": [
+        "85000.00",
+        true
+      ],
+      "after": [
+        "85000.01",
+        false
+      ],
+      "basis": "Legge 190/2014 Art. 1 c. 54: €85,000.00 standard cap (<= €85,000 stays; > €85,000 exits)"
+    },
+    "revenue100kImmediateExit": {
+      "field": "annualRevenueEur",
+      "outputId": "immediateExit",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "99999.99",
+        false
+      ],
+      "at": [
+        "100000.00",
+        false
+      ],
+      "after": [
+        "100000.01",
+        true
+      ],
+      "basis": "Legge 190/2014 Art. 1 c. 71: €100,000.00 immediate exit cliff (> €100,000 triggers immediate IVA & ordinary regime)"
+    },
+    "employment35kCap": {
+      "field": "priorYearEmploymentIncomeEur",
+      "outputId": "employmentEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "34999.99",
+        true
+      ],
+      "at": [
+        "35000.00",
+        true
+      ],
+      "after": [
+        "35000.01",
+        false
+      ],
+      "basis": "Legge di Bilancio 2025/2026: €35,000.00 prior-year employment income eligibility cap (<= €35,000 eligible; > €35,000 ineligible)"
+    }
+  }
+}

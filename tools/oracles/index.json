@@ -1,0 +1,1176 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "it-forfettario",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "50,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "50000",
+          5000000
+        ],
+        [
+          "50000.00",
+          5000000
+        ],
+        [
+          "85000.01",
+          8500001
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "50000.123",
+          null
+        ]
+      ],
+      "basis": "IT-FORFETTARIO-REV: Strict non-negative EUR parser (0.00..1000000.00, 2dp cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "annualRevenueField": {
+        "field": "annualRevenueEur",
+        "outputId": "grossTaxableEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "50000.00",
+          3900000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "50,000.00",
+            null
+          ],
+          [
+            "50000.123",
+            null
+          ]
+        ],
+        "basis": "Annual collected revenue in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "atecoCoeffField": {
+        "field": "atecoCoeffPct",
+        "outputId": "grossTaxableEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "40",
+          2000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "50",
+            null
+          ],
+          [
+            "73",
+            null
+          ],
+          [
+            "90",
+            null
+          ]
+        ],
+        "basis": "Statutory Allegato 4 ATECO profitability coefficient enum (40, 54, 62, 67, 78, 86)"
+      },
+      "inpsPaidField": {
+        "field": "inpsPaidEur",
+        "outputId": "netTaxableEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "9000.00",
+          3000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "9,000.00",
+            null
+          ],
+          [
+            "9000.123",
+            null
+          ]
+        ],
+        "basis": "Cash-paid deductible INPS contributions in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "isStartup5PctField": {
+        "field": "isStartup5Pct",
+        "outputId": "taxRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "true",
+          5
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "yes",
+            null
+          ]
+        ],
+        "basis": "Startup 5% rate flag enum (false = 15% standard, true = 5% startup)"
+      },
+      "priorYearEmploymentField": {
+        "field": "priorYearEmploymentIncomeEur",
+        "outputId": "employmentEligible",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "35000.00",
+          true
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "35,000.00",
+            null
+          ],
+          [
+            "35000.123",
+            null
+          ]
+        ],
+        "basis": "Prior-year employment/pension income in EUR (0.00..1000000.00, cap <= €35,000.00)"
+      }
+    },
+    "boundaries": {
+      "revenue85kCap": {
+        "field": "annualRevenueEur",
+        "outputId": "revenueEligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "84999.99",
+          true
+        ],
+        "at": [
+          "85000.00",
+          true
+        ],
+        "after": [
+          "85000.01",
+          false
+        ],
+        "basis": "Legge 190/2014 Art. 1 c. 54: €85,000.00 standard cap (<= €85,000 stays; > €85,000 exits)"
+      },
+      "revenue100kImmediateExit": {
+        "field": "annualRevenueEur",
+        "outputId": "immediateExit",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "99999.99",
+          false
+        ],
+        "at": [
+          "100000.00",
+          false
+        ],
+        "after": [
+          "100000.01",
+          true
+        ],
+        "basis": "Legge 190/2014 Art. 1 c. 71: €100,000.00 immediate exit cliff (> €100,000 triggers immediate IVA & ordinary regime)"
+      },
+      "employment35kCap": {
+        "field": "priorYearEmploymentIncomeEur",
+        "outputId": "employmentEligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "34999.99",
+          true
+        ],
+        "at": [
+          "35000.00",
+          true
+        ],
+        "after": [
+          "35000.01",
+          false
+        ],
+        "basis": "Legge di Bilancio 2025/2026: €35,000.00 prior-year employment income eligibility cap (<= €35,000 eligible; > €35,000 ineligible)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 3900000,
+        "netTaxableEur": 3900000,
+        "taxRatePct": 15,
+        "forfettarioTaxEur": 585000,
+        "altForfettarioTaxEur": 195000,
+        "startupSavingsEur": 390000,
+        "totalOutflowEur": 585000,
+        "netAnnualIncomeEur": 4415000,
+        "netMonthlyIncomeEur": 367917,
+        "headroomTo85kEur": 3500000,
+        "effectiveTaxRateBps": 1170,
+        "eligible": true,
+        "revenueEligible": true,
+        "employmentEligible": true,
+        "nextYearExit": false,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Professional 78%, €50k, €0 INPS, 15% standard — 50000 * 78% = 39000; 39000 * 15% = €5,850.00"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "9000.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 3900000,
+        "netTaxableEur": 3000000,
+        "taxRatePct": 5,
+        "forfettarioTaxEur": 150000,
+        "altForfettarioTaxEur": 450000,
+        "startupSavingsEur": 300000,
+        "totalOutflowEur": 1050000,
+        "netAnnualIncomeEur": 3950000,
+        "netMonthlyIncomeEur": 329167,
+        "effectiveTaxRateBps": 300,
+        "totalBurdenRateBps": 2100,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Startup 5%, 78%, €50k, €9k INPS paid — 39000 - 9000 INPS = 30000; 30000 * 5% = €1,500.00"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "85000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 6630000,
+        "netTaxableEur": 6630000,
+        "forfettarioTaxEur": 994500,
+        "headroomTo85kEur": 0,
+        "headroomTo100kEur": 1500000,
+        "eligible": true,
+        "revenueEligible": true,
+        "nextYearExit": false,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3a: Revenue €85,000.00 exact cap — €85,000 exact stays eligible; 85000*78%*15% = €9,945.00"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "90000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 7020000,
+        "forfettarioTaxEur": 1053000,
+        "headroomTo85kEur": -500000,
+        "headroomTo100kEur": 1000000,
+        "eligible": false,
+        "revenueEligible": false,
+        "nextYearExit": true,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3b: Revenue €90,000.00 -> next-year exit — €90,000 in (€85k, €100k] -> exits next year, not immediate"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100001.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "headroomTo100kEur": -100,
+        "eligible": false,
+        "revenueEligible": false,
+        "nextYearExit": false,
+        "immediateExit": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3c: Revenue €100,001.00 -> immediate exit — > €100,000 triggers immediate exit"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "40000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "35000.00"
+      },
+      "expected": {
+        "grossTaxableEur": 3120000,
+        "forfettarioTaxEur": 468000,
+        "employmentEligible": true,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4a: Prior employment €35,000.00 exact -> eligible — Prior employment == €35,000.00 remains eligible"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "40000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "35001.00"
+      },
+      "expected": {
+        "employmentEligible": false,
+        "eligible": false,
+        "revenueEligible": true,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4b: Prior employment €35,001.00 -> ineligible — Prior employment > €35,000.00 disqualifies regime"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "80000.00",
+        "atecoCoeffPct": "40",
+        "inpsPaidEur": "4000.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 3200000,
+        "netTaxableEur": 2800000,
+        "forfettarioTaxEur": 420000,
+        "totalOutflowEur": 820000,
+        "netAnnualIncomeEur": 7180000,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Commerce 40% ATECO, €80k, €4k INPS, 15% — 80000*40%=32000; 32000-4000=28000; 28000*15%=€4,200.00"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "85000.01",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "headroomTo85kEur": -1,
+        "eligible": false,
+        "revenueEligible": false,
+        "nextYearExit": true,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Revenue €85,000.01 cliff -> next-year exit — 1 cent above €85,000 triggers next-year exit"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "84999.99",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "headroomTo85kEur": 1,
+        "eligible": true,
+        "revenueEligible": true,
+        "nextYearExit": false,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Revenue €84,999.99 -> just within €85k cap — 1 cent below €85,000 stays eligible"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "headroomTo100kEur": 0,
+        "eligible": false,
+        "revenueEligible": false,
+        "nextYearExit": true,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Revenue €100,000.00 exact -> next-year exit, NOT immediate — €100,000.00 exact is next-year exit, not immediate"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100000.01",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "headroomTo100kEur": -1,
+        "eligible": false,
+        "revenueEligible": false,
+        "nextYearExit": false,
+        "immediateExit": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Revenue €100,000.01 -> immediate exit cliff — 1 cent above €100,000 triggers immediate exit"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "35000.01"
+      },
+      "expected": {
+        "employmentEligible": false,
+        "eligible": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Prior employment €35,000.01 cliff -> ineligible — 1 cent above €35,000 employment cap disqualifies"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "34999.99"
+      },
+      "expected": {
+        "employmentEligible": true,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Prior employment €34,999.99 -> eligible — 1 cent below €35,000 employment cap stays eligible"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "90000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "40000.00"
+      },
+      "expected": {
+        "revenueEligible": false,
+        "employmentEligible": false,
+        "eligible": false,
+        "nextYearExit": true,
+        "immediateExit": false
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Dual ineligibility: Revenue €90k + Employment €40k — Both €85k revenue and €35k employment caps breached"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "120000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "50000.00"
+      },
+      "expected": {
+        "revenueEligible": false,
+        "employmentEligible": false,
+        "eligible": false,
+        "immediateExit": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Dual ineligibility + immediate exit: Revenue €120k + Employment €50k — Revenue > €100k and employment > €35k"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "60000.00",
+        "atecoCoeffPct": "67",
+        "inpsPaidEur": "5200.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 4020000,
+        "netTaxableEur": 3500000,
+        "forfettarioTaxEur": 525000,
+        "totalOutflowEur": 1045000,
+        "netAnnualIncomeEur": 4955000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 67% IT/crafts, €60k, €5,200 INPS, 15% — 60000*67%=40200; 40200-5200=35000; 35000*15%=€5,250.00"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "60000.00",
+        "atecoCoeffPct": "67",
+        "inpsPaidEur": "5200.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "netTaxableEur": 3500000,
+        "forfettarioTaxEur": 175000,
+        "startupSavingsEur": 350000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 67% startup 5%, €60k, €5,200 INPS — 35000*5%=€1,750.00; savings vs 15% = €3,500.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "86",
+        "inpsPaidEur": "3000.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 4300000,
+        "netTaxableEur": 4000000,
+        "forfettarioTaxEur": 600000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 86% construction/real estate, €50k, €3,000 INPS, 15% — 50000*86%=43000; 43000-3000=40000; 40000*15%=€6,000.00"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "86",
+        "inpsPaidEur": "3000.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "netTaxableEur": 4000000,
+        "forfettarioTaxEur": 200000,
+        "startupSavingsEur": 400000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 86% startup 5%, €50k, €3,000 INPS — 40000*5%=€2,000.00; savings = €4,000.00"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "70000.00",
+        "atecoCoeffPct": "62",
+        "inpsPaidEur": "6400.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 4340000,
+        "netTaxableEur": 3700000,
+        "forfettarioTaxEur": 555000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 62% trade agents, €70k, €6,400 INPS, 15% — 70000*62%=43400; 43400-6400=37000; 37000*15%=€5,550.00"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "50000.00",
+        "atecoCoeffPct": "54",
+        "inpsPaidEur": "2000.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 2700000,
+        "netTaxableEur": 2500000,
+        "forfettarioTaxEur": 375000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 54% street trade non-food, €50k, €2,000 INPS, 15% — 50000*54%=27000; 27000-2000=25000; 25000*15%=€3,750.00"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "85000.00",
+        "atecoCoeffPct": "40",
+        "inpsPaidEur": "4000.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 3400000,
+        "netTaxableEur": 3000000,
+        "forfettarioTaxEur": 150000,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "ATECO 40% startup 5%, €85k, €4,000 INPS — 85000*40%=34000; 34000-4000=30000; 30000*5%=€1,500.00"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "0.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 0,
+        "netTaxableEur": 0,
+        "forfettarioTaxEur": 0,
+        "netAnnualIncomeEur": 0,
+        "netMonthlyIncomeEur": 0,
+        "effectiveTaxRateBps": 0,
+        "totalBurdenRateBps": 0,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Zero revenue €0.00, €0.00 INPS — Zero revenue -> €0 tax, 0 bps effective rate, eligible"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "0.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "4500.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 0,
+        "netTaxableEur": 0,
+        "forfettarioTaxEur": 0,
+        "totalOutflowEur": 450000,
+        "netAnnualIncomeEur": -450000,
+        "netMonthlyIncomeEur": -37500,
+        "effectiveTaxRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Zero revenue €0.00 with €4,500.00 fixed INPS paid — Net taxable clamped at 0; net income reflects €4,500 cash INPS outflow"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "10000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "7800.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 780000,
+        "netTaxableEur": 0,
+        "forfettarioTaxEur": 0,
+        "netAnnualIncomeEur": 220000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "INPS paid equals grossTaxable exactly -> €0 tax — 7800 - 7800 = 0 net taxable -> €0 tax"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "10000.00",
+        "atecoCoeffPct": "40",
+        "inpsPaidEur": "4500.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 400000,
+        "netTaxableEur": 0,
+        "forfettarioTaxEur": 0,
+        "totalOutflowEur": 450000,
+        "netAnnualIncomeEur": 550000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "INPS paid exceeds grossTaxable -> clamped to €0 netTaxable — max(0, 4000 - 4500) = 0 net taxable -> €0 tax"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "25000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "5000.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 1950000,
+        "netTaxableEur": 1450000,
+        "forfettarioTaxEur": 72500,
+        "totalOutflowEur": 572500,
+        "netAnnualIncomeEur": 1927500
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Small freelance €25k, 78%, €5,000 INPS, 5% startup — 25000*78%=19500; 19500-5000=14500; 14500*5%=€725.00"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "30000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "6000.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "30000.00"
+      },
+      "expected": {
+        "grossTaxableEur": 2340000,
+        "netTaxableEur": 1740000,
+        "forfettarioTaxEur": 261000,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "Standard €30k, 78%, €6,000 INPS, 15%, prior employment €30k — 30000*78%=23400; 23400-6000=17400; 17400*15%=€2,610.00"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100.01",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "0.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 7801,
+        "netTaxableEur": 7801,
+        "forfettarioTaxEur": 1170
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "HALF_UP rounding on grossTaxable & 15% tax (€100.01 * 78%) — 10001*78/100=7800.78->7801; 7801*15/100=1170.15->1170"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100.00",
+        "atecoCoeffPct": "67",
+        "inpsPaidEur": "0.03",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 6700,
+        "netTaxableEur": 6697,
+        "forfettarioTaxEur": 335
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "HALF_UP rounding on 5% startup tax (€100.00 * 67% - €0.03) — 6697*5/100=334.85->335 cents"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "100.00",
+        "atecoCoeffPct": "40",
+        "inpsPaidEur": "29.90",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 4000,
+        "netTaxableEur": 1010,
+        "forfettarioTaxEur": 51,
+        "altForfettarioTaxEur": 152,
+        "startupSavingsEur": 101
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "HALF_UP exact .5 cent tie on 5% & 15% (netTaxable €10.10) — 1010*5/100=50.5->51; 1010*15/100=151.5->152"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2025-01-01",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "65000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "10000.00",
+        "isStartup5Pct": "false",
+        "priorYearEmploymentIncomeEur": "0.00"
+      },
+      "expected": {
+        "grossTaxableEur": 5070000,
+        "netTaxableEur": 4070000,
+        "forfettarioTaxEur": 610500,
+        "eligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "2025-01-01 window start (€65k, 78%, €10k INPS, 15%) — 65000*78%-10000=40700; 40700*15%=€6,105.00"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "it-forfettario-2026",
+      "input": {
+        "annualRevenueEur": "85000.00",
+        "atecoCoeffPct": "78",
+        "inpsPaidEur": "12300.00",
+        "isStartup5Pct": "true",
+        "priorYearEmploymentIncomeEur": "35000.00"
+      },
+      "expected": {
+        "grossTaxableEur": 6630000,
+        "netTaxableEur": 5400000,
+        "forfettarioTaxEur": 270000,
+        "eligible": true,
+        "employmentEligible": true,
+        "revenueEligible": true
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+      ],
+      "derivation": [
+        "2026-12-31 window end (€85k, 78%, €12.3k INPS, 5% startup, €35k emp) — 85000*78%-12300=54000; 54000*5%=€2,700.00 at both €85k & €35k caps"
+      ]
+    }
+  ]
+}

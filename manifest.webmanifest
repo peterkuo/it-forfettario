@@ -1,22 +1,29 @@
 {
   "name": "IT Regime Forfettario Calc",
-  "short_name": "Forfettario IT",
-  "lang": "en",
-  "start_url": "./",
+  "short_name": "IT Forfettario",
+  "description": "Calculate 2026 Italian Regime Forfettario substitute tax offline (15% standard / 5% startup, €85,000 / €100,000 revenue caps, €35,000 prior-year employment cap, ATECO 40%–86% coefficients, and direct cash-paid INPS deduction).",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#15803d",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

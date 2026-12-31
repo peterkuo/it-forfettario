@@ -1,0 +1,68 @@
+{
+  "slug": "it-forfettario",
+  "region": "IT",
+  "modelFamily": "M06",
+  "defaultLang": "it",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IT Regime Forfettario Calc",
+  "displayNameZh": "義大利 Forfettario 簡易稅制",
+  "shortName": "IT Forfettario",
+  "descriptionEn": "Calculate 2026 Italian Regime Forfettario substitute tax offline (15% standard / 5% startup, €85,000 / €100,000 revenue caps, €35,000 prior-year employment cap, ATECO 40%–86% coefficients, and direct cash-paid INPS deduction).",
+  "langs": ["it", "en", "zh-TW"],
+  "presets": {
+    "profStandard": {
+      "annualRevenueEur": "50000.00",
+      "atecoCoeffPct": "78",
+      "inpsPaidEur": "0.00",
+      "isStartup5Pct": "false",
+      "priorYearEmploymentIncomeEur": "0.00"
+    },
+    "startupInps": {
+      "annualRevenueEur": "50000.00",
+      "atecoCoeffPct": "78",
+      "inpsPaidEur": "9000.00",
+      "isStartup5Pct": "true",
+      "priorYearEmploymentIncomeEur": "0.00"
+    },
+    "commerce40": {
+      "annualRevenueEur": "80000.00",
+      "atecoCoeffPct": "40",
+      "inpsPaidEur": "4000.00",
+      "isStartup5Pct": "false",
+      "priorYearEmploymentIncomeEur": "0.00"
+    },
+    "empCapCheck": {
+      "annualRevenueEur": "40000.00",
+      "atecoCoeffPct": "78",
+      "inpsPaidEur": "5000.00",
+      "isStartup5Pct": "false",
+      "priorYearEmploymentIncomeEur": "35000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "IT Regime Forfettario Calc",
+    "zh-TW": "義大利 Forfettario 簡易稅制",
+    "zh-CN": "意大利 Forfettario 简易税制",
+    "ja": "イタリア Forfettario 税制試算",
+    "ko": "이탈리아 Forfettario 세금 계산기",
+    "es": "Calculadora Forfettario (Italia)",
+    "pt": "Calculadora Forfettario (Itália)",
+    "fr": "Calculateur Forfettario (Italie)",
+    "de": "Forfettario-Rechner (Italien)",
+    "it": "Calcolo Regime Forfettario (IT)",
+    "ru": "Калькулятор Forfettario (Италия)",
+    "tr": "Forfettario Vergi Hesaplayıcı (İtalya)",
+    "ar": "حاسبة ضريبة Forfettario (إيطاليا)",
+    "hi": "इटली Forfettario कर कैलकुलेटर",
+    "bn": "ইতালি Forfettario কর ক্যালকুলেটর",
+    "id": "Kalkulator Pajak Forfettario (Italia)",
+    "vi": "Tính thuế Forfettario (Ý)",
+    "th": "คำนวณภาษี Forfettario (อิตาลี)"
+  },
+  "lawScopeZh": "義大利 2025–2026 Regime Forfettario 簡易稅制（€85,000 上限／€100,000 立即退出、前年度受僱所得 €35,000 資格上限、ATECO 40%–86% 獲利係數、現金實繳 INPS 直接扣除與 15% 標準／5% 創業替代稅）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "義大利 Forfettario 簡易稅制 2026 即時試算、資格門檻防呆、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（替代稅額、課稅基數、年度稅後淨額）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算義大利 Forfettario 稅額、€85k/€100k 與 €35k 資格上限",
+  "desktopReasonZh": "桌面瀏覽器核對 Legge 190/2014 與 2025–2026 預算法條文、ATECO 扣除明細與 A4 列印存檔"
+}

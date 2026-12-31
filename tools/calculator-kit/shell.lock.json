@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "it-forfettario",
+  "defaultLang": "it",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "0d74f86ac385e1c1740d91ca436329cb6e10f005050d77d1d65e498c7d7012ef",
+    "site.js": "1916fcc7a990aecc1af7a645c8060bef74240d04d663d5d4b7ad3a579a00269b",
+    "download.js": "2fb08f337df7cf49f71913e4889ebdeb8d65f7cc74b259029da62d71dcf15a78",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}
