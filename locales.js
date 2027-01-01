@@ -103,7 +103,8 @@ const messages = {
     clearCorruptOnly: 'Cancella solo dati corrotti',
     resetInputsToo: 'Cancella e ripristina campi',
     clearFailedNotice: 'Impossibile cancellare i dati — riprova.',
-    retryClear: 'Riprova cancellazione'
+    retryClear: 'Riprova cancellazione',
+    shareApp: "Condividi questa app"
   },
   en: {
     title: 'IT Regime Forfettario Calc (2026)',
@@ -207,7 +208,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data and reset fields',
     clearFailedNotice: 'Could not clear browser storage — please retry.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '義大利 Forfettario 簡易稅制 (2026)',
@@ -311,7 +313,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
